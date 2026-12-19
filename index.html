@@ -1,0 +1,159 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Digital Evolution</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080d16;color:#eff5ff;font:14px Arial,sans-serif}header,section,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:18px 3%;border-bottom:1px solid #212b39}strong{font-size:21px;letter-spacing:-.7px}svg{vertical-align:middle;color:#59e4c3}button,select{background:#172130;border:1px solid #2a3647;color:inherit;border-radius:9px;cursor:pointer;padding:10px 13px;font:inherit}button:hover{filter:brightness(1.3)}#pause{background:#60e2c4;color:#061c1c;font-weight:bold}main{display:grid;grid-template-columns:1fr 324px;gap:20px;margin:22px 3%}article,aside{border:1px solid #253043;border-radius:17px;background:#101825;overflow:hidden}article{display:flex;flex-direction:column}section,footer{padding:17px 20px}h2{font-size:16px;margin:0}small,footer,label,p{color:#a3b2c7;font-size:13px}#status{color:#56dfbb;font-size:12px}#field{position:relative;flex:1;min-height:430px;background:radial-gradient(ellipse at 37% 42%,#0b2533,transparent 65%),radial-gradient(ellipse at 86% 75%,#191d36,transparent 60%),#050c18}#world{position:absolute;width:100%;height:100%;cursor:crosshair}footer{justify-content:center;gap:22px;flex-wrap:wrap}i{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px;box-shadow:0 0 8px currentColor}aside>div{padding:21px}aside>div+div{border-top:1px solid #263143}h2 svg{margin-right:8px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:22px 0}b{display:block;font:600 24px monospace;margin-top:6px}#plot{width:100%;height:82px;display:block;margin-top:10px}label{display:block;margin-top:21px}output{float:right;color:#65e6c9;font:14px monospace}input{width:100%;accent-color:#5fe2c4;margin:12px 0 0;height:6px;cursor:pointer}p{line-height:1.55;margin:0}#info{position:absolute;bottom:14px;left:14px;background:#101928ea;padding:14px;border-radius:10px;line-height:1.7;pointer-events:none}summary{cursor:pointer;color:#bdccdf}details p{margin-top:12px}
+@media(max-width:850px){main{grid-template-columns:1fr}header{flex-wrap:wrap}footer{gap:10px;font-size:12px}strong{font-size:18px}#field{min-height:55vh}}
+</style>
+<header><strong><svg width="36" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><g transform="rotate(35 16 16)"><path d="M8 2C8 18 24 14 24 30M24 2C24 18 8 14 8 30M9 5H23M12 10H20M12 22H20M9 27H23"/></g></svg> Digital Evolution</strong>
+<div class="row"><button id="reset" title="Khởi động lại" aria-label="Khởi động lại">↻</button><select id="speed" aria-label="Tốc độ mô phỏng"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select><button id="pause">Ⅱ　Tạm dừng</button></div></header>
+<main><article><section><h2>Hệ sinh thái</h2><span id="status"></span></section>
+<div id="field"><canvas id="world"></canvas><div hidden id="info"></div></div>
+<footer><span><i style="color:#46e9d1"></i>Cân bằng</span><span><i style="color:#bd97ff"></i>Nhanh</span><span><i style="color:#ffb562"></i>Nhạy bén</span><span><i style="color:#a5ef72"></i>Thức ăn</span></footer>
+<div style="border-top:1px solid #263143;padding:15px">
+<div class="row"><h2>Mạng nơ-ron</h2><small id="brainId"></small></div>
+<canvas id="net" width="960" height="300" style="width:100%;max-width:480px;display:block;margin:auto"></canvas>
+<p style="text-align:center">Xanh biểu thị giá trị dương, tím biểu thị giá trị âm. Chọn cá thể để theo dõi.</p></div></article>
+<aside><div><h2><svg width="21" height="20"><path d="M0 11H5L9 2L13 18L16 10H21" stroke="currentColor" stroke-width="2" fill="none"/></svg>Quần thể</h2>
+<div class="stats"><small>Cá thể sống<b id="pop" style="color:#61e5c5"></b></small><small>Thế hệ cao nhất<b id="gen"></b></small><small>Tốc độ tối đa TB (px/s)<b id="vel"></b></small><small>Tầm nhìn TB (px)<b id="vision"></b></small></div>
+<small>Số cá thể theo thời gian</small><canvas id="plot" width="560" height="164"></canvas><div class="row"><small id="start"></small><small id="end"></small></div></div>
+<div><h2><svg width="20" height="18" stroke="currentColor" stroke-width="1.7" fill="#101825"><path d="M0 5H20M0 14H20"/><circle cx="6" cy="5" r="3"/><circle cx="14" cy="14" r="3"/></svg>Điều kiện mô phỏng</h2>
+<label>Tỉ lệ đột biến<output></output><input id="mutation" type="range" min="0" max="100" value="20"></label>
+<label>Thức ăn mỗi giây<output></output><input id="supply" type="range" min="0" max="30" value="12"></label>
+<label>Tiêu hao năng lượng<output></output><input id="cost" type="range" min="50" max="200" value="100"></label></div>
+<div><p>Chọn một cá thể để xem đặc điểm di truyền. Chạm vào vùng trống để thêm thức ăn.</p><br><details><summary>Cơ chế tiến hóa</summary><p>Cá thể ăn để tích năng lượng. Khi đạt 100, nó chia đôi năng lượng và sinh con. Mỗi cá thể có mạng 5–6–2 với 50 tham số. Thế hệ đầu có sẵn phản xạ tìm thức ăn. Trọng số cố định trong đời cá thể. Khi sinh con, tỉ lệ đột biến được áp dụng độc lập cho mạng và đặc điểm cơ thể. Mỗi lần mạng đột biến, 1–5 tham số thay đổi. Con thừa hưởng tốc độ và tầm nhìn, có thể đột biến một trong hai. Di chuyển nhanh và nhìn xa tốn nhiều năng lượng hơn. Cá thể chết khi cạn năng lượng hoặc đủ 90 giây. Màu tím chỉ tốc độ từ 54 px/s, màu cam chỉ tầm nhìn từ 100 px ở nhóm còn lại. Giới hạn 350 cá thể và 500 hạt thức ăn.</p></details></div></aside></main>
+<script>
+const $=id=>document.getElementById(id),c=$('world').getContext('2d'),g=$('plot').getContext('2d'),r=Math.random,tau=2*Math.PI
+let W,H,A,F,historyData,ticks,selected,paused=false,serial,credit
+const colors=['#49efdb','#bd95ff','#ffb75e']
+document.querySelectorAll('input').forEach(el=>{el.oninput=()=>el.previousElementSibling.value=el.value+(el.id==='supply'?'':'%');el.oninput()})
+function resize(){
+let w=$('world').clientWidth,h=$('world').clientHeight
+for(let a of [...A||[],...F||[]]){a.x*=w/W;a.y*=h/H}
+W=w;H=h;$('world').width=w*2;$('world').height=h*2;c.setTransform(2,0,0,2,0,0)}
+function point(){return {x:r()*W,y:r()*H}}
+// Five sensors, six hidden units, two motor outputs. Bias comes last in each row.
+function brain(parent){
+ if(parent){
+  const w=parent.w.slice()
+  if(r()*100<+$('mutation').value){
+   const count=1+Math.floor(r()*5), used=new Set()
+   while(used.size<count)used.add(Math.floor(r()*w.length))
+   for(const i of used)w[i]+=(r()-.5)*1.2
+  }
+  return w
+ }
+ return [
+  1.6,0,0,0,0,0,
+  0,1,0,0,0,0,
+  0,0,1,0,0,0,
+  0,0,0,1,0,0,
+  0,0,0,0,1,0,
+  0,0,0,0,0,1,
+  2,0,0,0,.25,0,0,
+  0,.25,.2,-.25,0,0,.75
+ ].map(v=>v+(r()-.5)*.22)
+}
+function layer(w,k,input,out){
+ for(let j=0;j<out.length;j++){
+  let z=0
+  for(let i=0;i<input.length;i++)z+=input[i]*w[k++]
+  out[j]=Math.tanh(z+w[k++])
+ }
+}
+function think(a,b,dist){
+ const delta=b?Math.atan2(b.y-a.y,b.x-a.x)-a.a:0
+ const x=a.sensors
+ x[0]=Math.atan2(Math.sin(delta),Math.cos(delta))/Math.PI
+ x[1]=b?Math.cos(delta):0
+ x[2]=b?1-Math.sqrt(dist)/a.d:0
+ x[3]=a.e/50-1
+ x[4]=r()*2-1
+ layer(a.w,0,x,a.hidden)
+ layer(a.w,36,a.hidden,a.motor)
+ a.a+=a.motor[0]*.27
+ a.speed=a.v*(.6+.4*a.motor[1])
+}
+function showNetwork(a){
+ const ctx=$('net').getContext('2d')
+ ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,480,150)
+ $('brainId').textContent=a?'#'+a.id+' · Thế hệ '+a.n:'Không còn cá thể'
+ if(!a)return
+ const layers=[a.sensors,a.hidden,a.motor],X=[112,240,368]
+ const y=(l,i)=>75+(i-(layers[l].length-1)/2)*(l===2?56:25)
+ const color=v=>v>=0?'#5ceac9':'#bb96ff'
+ for(let l=0;l<2;l++)layers[l].forEach((v,i)=>layers[l+1].forEach((u,j)=>{
+  let w=a.w[(l?36:0)+j*(layers[l].length+1)+i]
+  ctx.strokeStyle=color(w);ctx.globalAlpha=Math.min(.95,.12+Math.abs(v*w))
+  ctx.lineWidth=Math.min(3,.6+Math.abs(w));ctx.beginPath();ctx.moveTo(X[l],y(l,i));ctx.lineTo(X[l+1],y(l+1,j));ctx.stroke()
+ }))
+ ctx.globalAlpha=1;ctx.font='14px Arial'
+ layers.forEach((values,l)=>values.forEach((v,i)=>{
+  ctx.fillStyle='#142335';ctx.strokeStyle=color(v);ctx.lineWidth=1.5
+  ctx.beginPath();ctx.arc(X[l],y(l,i),8,0,tau);ctx.fill();ctx.stroke()
+  ctx.fillStyle=color(v);ctx.beginPath();ctx.arc(X[l],y(l,i),7*Math.abs(v),0,tau);ctx.fill()
+  ctx.fillStyle='#c3d3e6'
+  if(!l)ctx.fillText(['Góc tới mồi','Phía trước','Độ gần','Năng lượng','Nhiễu'][i],5,y(l,i)+5)
+  if(l===2)ctx.fillText(i?Math.round(a.speed)+' px/s':'Rẽ '+(v*100).toFixed(0)+'%',386,y(l,i)+5)
+ }))
+}
+function born(p){
+let v=p?p.v:28+r()*38,d=p?p.d:55+r()*79
+if(p&&r()*100<+$('mutation').value){
+if(r()<.5)v=Math.min(105,Math.max(12,v+24*r()-12))
+else d=Math.min(200,Math.max(20,d+48*r()-24))}
+return {...(p?{x:p.x,y:p.y}:point()),w:brain(p),sensors:Array(5).fill(0),hidden:Array(6).fill(0),motor:[0,0],speed:0,id:++serial,v,d,e:p?50:42+r()*48,n:p?p.n+1:1,age:0,a:r()*tau}}
+function reset(){serial=ticks=credit=0;selected=null;A=Array.from({length:54},()=>born());F=Array.from({length:135},point);historyData=[54];paused=false;refresh()}
+function step(){
+ticks++;credit+=+$('supply').value/30
+while(credit>=1){if(F.length<500)F.push(point());credit--}
+for(let a of A.slice()){
+let nearest=-1,best=a.d*a.d
+for(let j=0;j<F.length;j++){let b=F[j],dist=(a.x-b.x)**2+(a.y-b.y)**2;if(dist<best){nearest=j;best=dist}}
+if(best<81&&nearest>=0){F.splice(nearest,1);a.e+=16}
+think(a,F[nearest],best)
+a.x+=a.speed*Math.cos(a.a)/30;a.y+=a.speed*Math.sin(a.a)/30
+if(a.x<0||a.x>W)a.a=Math.PI-a.a
+if(a.y<0||a.y>H)a.a=-a.a
+a.x=Math.max(0,Math.min(W,a.x));a.y=Math.max(0,Math.min(H,a.y))
+a.age+=1/30;a.e-=(1.2+.00055*a.speed*a.speed+.00013*a.d*a.d)*$('cost').value/3000
+if(a.e>=100&&A.length<350){a.e=50;A.push(born(a))}
+}
+A=A.filter(a=>a.e>0&&a.age<90)
+if(ticks%30===0){historyData.push(A.length);if(historyData.length>121)historyData.shift();refresh()}
+if(!A.length){paused=true;refresh()}}
+function refresh(){
+$('pause').textContent=!A.length?'Chạy lại':paused?'▶　Tiếp tục':'Ⅱ　Tạm dừng'
+$('status').innerHTML='<i></i>'+(!A.length?'Đã tuyệt chủng':paused?'Tạm dừng':'Đang chạy')
+$('pop').textContent=A.length;$('gen').textContent=Math.max(0,...A.map(a=>a.n))
+for(let [id,key] of [['vel','v'],['vision','d']])$(id).textContent=A.length?(A.reduce((s,a)=>s+a[key],0)/A.length).toFixed(1):'—'
+let seconds=Math.floor(ticks/30)
+$('start').textContent=(seconds-historyData.length+1)+' s';$('end').textContent=seconds+' s'
+g.clearRect(0,0,560,164);g.fillStyle='#263548';for(let y=14;y<164;y+=48)g.fillRect(0,y,560,1)
+let max=Math.max(10,...historyData),x=0;g.beginPath()
+historyData.forEach((v,i)=>{x=i*554/Math.max(10,historyData.length-1);g.lineTo(x,158-v*144/max)})
+g.strokeStyle='#55e3c4';g.lineWidth=4;g.stroke();g.lineTo(x,164);g.lineTo(0,164)
+let grad=g.createLinearGradient(0,0,0,164);grad.addColorStop(0,'#45edbc55');grad.addColorStop(1,'#45edbc00');g.fillStyle=grad;g.fill()}
+function circle(x,y,s,color){c.fillStyle=color;c.beginPath();c.arc(x,y,s,0,tau);c.fill()}
+function draw(){
+c.clearRect(0,0,W,H)
+for(let i=0;i<650;i++)circle((i*173.79)%W,(i*i*1.37)%H,.8,'#a6d5ff30')
+for(let b of F){circle(b.x,b.y,5,'#a4ff6715');circle(b.x,b.y,2,'#a4e776')}
+for(let a of A){
+let col=colors[a.v>=54?1:a.d>=100?2:0]
+c.save();c.translate(a.x,a.y);c.rotate(a.a)
+if(a===selected){circle(0,0,a.d,col+'0a');c.strokeStyle=col+'88';c.stroke();circle(0,0,17,col+'15');c.stroke()}
+let scale=.68+Math.min(100,a.e)*.005;c.scale(scale,scale)
+c.strokeStyle=col;c.lineWidth=1.4
+for(let j=-1;j<=1;j++){
+let wave=5*Math.sin(ticks*.21+a.id+j)
+c.beginPath();c.moveTo(-5,j*3);c.bezierCurveTo(-14,wave+j*5,-19,-wave+j*4,-28+Math.abs(j)*6,wave+j*5);c.globalAlpha=j?.33:.8;c.stroke()}
+c.globalAlpha=1;c.shadowColor=col;c.shadowBlur=16
+c.beginPath();c.ellipse(0,0,10,7,0,0,tau);c.fillStyle=col+'5a';c.fill();c.stroke()
+circle(3,0,3.8,col);c.shadowBlur=0;circle(4,-1,1.6,'white');circle(-4,-2,1.6,col);circle(-3,2,1,col);c.restore()}
+showNetwork(A.includes(selected)?selected:A[0]);let a=selected;$('info').hidden=!a
+if(a)$('info').textContent=A.includes(a)?'#'+a.id+' · Thế hệ '+a.n+' · '+a.speed.toFixed(1)+' px/s · Tầm nhìn '+Math.round(a.d)+' px · Năng lượng '+Math.ceil(a.e):'#'+a.id+' đã chết'}
+$('world').onclick=e=>{let x=e.offsetX,y=e.offsetY,best=20;selected=null;for(let a of A){let d=Math.hypot(x-a.x,y-a.y);if(d<best){best=d;selected=a}}if(!selected&&F.length<500)F.push({x,y})}
+$('reset').onclick=reset;$('pause').onclick=()=>{if(!A.length)return reset();paused=!paused;refresh()}
+resize();reset();new ResizeObserver(resize).observe($('field'))
+let last=performance.now(),acc=0
+function loop(now){if(!paused)acc+=Math.min(100,now-last)*.03*$('speed').value;last=now;while(acc>=1&&!paused){step();acc--}draw();requestAnimationFrame(loop)}requestAnimationFrame(loop)
+</script></html>
