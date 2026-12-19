@@ -1,159 +1,1333 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Digital Evolution</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#080d16;color:#eff5ff;font:14px Arial,sans-serif}header,section,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:18px 3%;border-bottom:1px solid #212b39}strong{font-size:21px;letter-spacing:-.7px}svg{vertical-align:middle;color:#59e4c3}button,select{background:#172130;border:1px solid #2a3647;color:inherit;border-radius:9px;cursor:pointer;padding:10px 13px;font:inherit}button:hover{filter:brightness(1.3)}#pause{background:#60e2c4;color:#061c1c;font-weight:bold}main{display:grid;grid-template-columns:1fr 324px;gap:20px;margin:22px 3%}article,aside{border:1px solid #253043;border-radius:17px;background:#101825;overflow:hidden}article{display:flex;flex-direction:column}section,footer{padding:17px 20px}h2{font-size:16px;margin:0}small,footer,label,p{color:#a3b2c7;font-size:13px}#status{color:#56dfbb;font-size:12px}#field{position:relative;flex:1;min-height:430px;background:radial-gradient(ellipse at 37% 42%,#0b2533,transparent 65%),radial-gradient(ellipse at 86% 75%,#191d36,transparent 60%),#050c18}#world{position:absolute;width:100%;height:100%;cursor:crosshair}footer{justify-content:center;gap:22px;flex-wrap:wrap}i{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px;box-shadow:0 0 8px currentColor}aside>div{padding:21px}aside>div+div{border-top:1px solid #263143}h2 svg{margin-right:8px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:22px 0}b{display:block;font:600 24px monospace;margin-top:6px}#plot{width:100%;height:82px;display:block;margin-top:10px}label{display:block;margin-top:21px}output{float:right;color:#65e6c9;font:14px monospace}input{width:100%;accent-color:#5fe2c4;margin:12px 0 0;height:6px;cursor:pointer}p{line-height:1.55;margin:0}#info{position:absolute;bottom:14px;left:14px;background:#101928ea;padding:14px;border-radius:10px;line-height:1.7;pointer-events:none}summary{cursor:pointer;color:#bdccdf}details p{margin-top:12px}
-@media(max-width:850px){main{grid-template-columns:1fr}header{flex-wrap:wrap}footer{gap:10px;font-size:12px}strong{font-size:18px}#field{min-height:55vh}}
-</style>
-<header><strong><svg width="36" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><g transform="rotate(35 16 16)"><path d="M8 2C8 18 24 14 24 30M24 2C24 18 8 14 8 30M9 5H23M12 10H20M12 22H20M9 27H23"/></g></svg> Digital Evolution</strong>
-<div class="row"><button id="reset" title="Khởi động lại" aria-label="Khởi động lại">↻</button><select id="speed" aria-label="Tốc độ mô phỏng"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select><button id="pause">Ⅱ　Tạm dừng</button></div></header>
-<main><article><section><h2>Hệ sinh thái</h2><span id="status"></span></section>
-<div id="field"><canvas id="world"></canvas><div hidden id="info"></div></div>
-<footer><span><i style="color:#46e9d1"></i>Cân bằng</span><span><i style="color:#bd97ff"></i>Nhanh</span><span><i style="color:#ffb562"></i>Nhạy bén</span><span><i style="color:#a5ef72"></i>Thức ăn</span></footer>
-<div style="border-top:1px solid #263143;padding:15px">
-<div class="row"><h2>Mạng nơ-ron</h2><small id="brainId"></small></div>
-<canvas id="net" width="960" height="300" style="width:100%;max-width:480px;display:block;margin:auto"></canvas>
-<p style="text-align:center">Xanh biểu thị giá trị dương, tím biểu thị giá trị âm. Chọn cá thể để theo dõi.</p></div></article>
-<aside><div><h2><svg width="21" height="20"><path d="M0 11H5L9 2L13 18L16 10H21" stroke="currentColor" stroke-width="2" fill="none"/></svg>Quần thể</h2>
-<div class="stats"><small>Cá thể sống<b id="pop" style="color:#61e5c5"></b></small><small>Thế hệ cao nhất<b id="gen"></b></small><small>Tốc độ tối đa TB (px/s)<b id="vel"></b></small><small>Tầm nhìn TB (px)<b id="vision"></b></small></div>
-<small>Số cá thể theo thời gian</small><canvas id="plot" width="560" height="164"></canvas><div class="row"><small id="start"></small><small id="end"></small></div></div>
-<div><h2><svg width="20" height="18" stroke="currentColor" stroke-width="1.7" fill="#101825"><path d="M0 5H20M0 14H20"/><circle cx="6" cy="5" r="3"/><circle cx="14" cy="14" r="3"/></svg>Điều kiện mô phỏng</h2>
-<label>Tỉ lệ đột biến<output></output><input id="mutation" type="range" min="0" max="100" value="20"></label>
-<label>Thức ăn mỗi giây<output></output><input id="supply" type="range" min="0" max="30" value="12"></label>
-<label>Tiêu hao năng lượng<output></output><input id="cost" type="range" min="50" max="200" value="100"></label></div>
-<div><p>Chọn một cá thể để xem đặc điểm di truyền. Chạm vào vùng trống để thêm thức ăn.</p><br><details><summary>Cơ chế tiến hóa</summary><p>Cá thể ăn để tích năng lượng. Khi đạt 100, nó chia đôi năng lượng và sinh con. Mỗi cá thể có mạng 5–6–2 với 50 tham số. Thế hệ đầu có sẵn phản xạ tìm thức ăn. Trọng số cố định trong đời cá thể. Khi sinh con, tỉ lệ đột biến được áp dụng độc lập cho mạng và đặc điểm cơ thể. Mỗi lần mạng đột biến, 1–5 tham số thay đổi. Con thừa hưởng tốc độ và tầm nhìn, có thể đột biến một trong hai. Di chuyển nhanh và nhìn xa tốn nhiều năng lượng hơn. Cá thể chết khi cạn năng lượng hoặc đủ 90 giây. Màu tím chỉ tốc độ từ 54 px/s, màu cam chỉ tầm nhìn từ 100 px ở nhóm còn lại. Giới hạn 350 cá thể và 500 hạt thức ăn.</p></details></div></aside></main>
-<script>
-const $=id=>document.getElementById(id),c=$('world').getContext('2d'),g=$('plot').getContext('2d'),r=Math.random,tau=2*Math.PI
-let W,H,A,F,historyData,ticks,selected,paused=false,serial,credit
-const colors=['#49efdb','#bd95ff','#ffb75e']
-document.querySelectorAll('input').forEach(el=>{el.oninput=()=>el.previousElementSibling.value=el.value+(el.id==='supply'?'':'%');el.oninput()})
-function resize(){
-let w=$('world').clientWidth,h=$('world').clientHeight
-for(let a of [...A||[],...F||[]]){a.x*=w/W;a.y*=h/H}
-W=w;H=h;$('world').width=w*2;$('world').height=h*2;c.setTransform(2,0,0,2,0,0)}
-function point(){return {x:r()*W,y:r()*H}}
-// Five sensors, six hidden units, two motor outputs. Bias comes last in each row.
-function brain(parent){
- if(parent){
-  const w=parent.w.slice()
-  if(r()*100<+$('mutation').value){
-   const count=1+Math.floor(r()*5), used=new Set()
-   while(used.size<count)used.add(Math.floor(r()*w.length))
-   for(const i of used)w[i]+=(r()-.5)*1.2
-  }
-  return w
- }
- return [
-  1.6,0,0,0,0,0,
-  0,1,0,0,0,0,
-  0,0,1,0,0,0,
-  0,0,0,1,0,0,
-  0,0,0,0,1,0,
-  0,0,0,0,0,1,
-  2,0,0,0,.25,0,0,
-  0,.25,.2,-.25,0,0,.75
- ].map(v=>v+(r()-.5)*.22)
-}
-function layer(w,k,input,out){
- for(let j=0;j<out.length;j++){
-  let z=0
-  for(let i=0;i<input.length;i++)z+=input[i]*w[k++]
-  out[j]=Math.tanh(z+w[k++])
- }
-}
-function think(a,b,dist){
- const delta=b?Math.atan2(b.y-a.y,b.x-a.x)-a.a:0
- const x=a.sensors
- x[0]=Math.atan2(Math.sin(delta),Math.cos(delta))/Math.PI
- x[1]=b?Math.cos(delta):0
- x[2]=b?1-Math.sqrt(dist)/a.d:0
- x[3]=a.e/50-1
- x[4]=r()*2-1
- layer(a.w,0,x,a.hidden)
- layer(a.w,36,a.hidden,a.motor)
- a.a+=a.motor[0]*.27
- a.speed=a.v*(.6+.4*a.motor[1])
-}
-function showNetwork(a){
- const ctx=$('net').getContext('2d')
- ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,480,150)
- $('brainId').textContent=a?'#'+a.id+' · Thế hệ '+a.n:'Không còn cá thể'
- if(!a)return
- const layers=[a.sensors,a.hidden,a.motor],X=[112,240,368]
- const y=(l,i)=>75+(i-(layers[l].length-1)/2)*(l===2?56:25)
- const color=v=>v>=0?'#5ceac9':'#bb96ff'
- for(let l=0;l<2;l++)layers[l].forEach((v,i)=>layers[l+1].forEach((u,j)=>{
-  let w=a.w[(l?36:0)+j*(layers[l].length+1)+i]
-  ctx.strokeStyle=color(w);ctx.globalAlpha=Math.min(.95,.12+Math.abs(v*w))
-  ctx.lineWidth=Math.min(3,.6+Math.abs(w));ctx.beginPath();ctx.moveTo(X[l],y(l,i));ctx.lineTo(X[l+1],y(l+1,j));ctx.stroke()
- }))
- ctx.globalAlpha=1;ctx.font='14px Arial'
- layers.forEach((values,l)=>values.forEach((v,i)=>{
-  ctx.fillStyle='#142335';ctx.strokeStyle=color(v);ctx.lineWidth=1.5
-  ctx.beginPath();ctx.arc(X[l],y(l,i),8,0,tau);ctx.fill();ctx.stroke()
-  ctx.fillStyle=color(v);ctx.beginPath();ctx.arc(X[l],y(l,i),7*Math.abs(v),0,tau);ctx.fill()
-  ctx.fillStyle='#c3d3e6'
-  if(!l)ctx.fillText(['Góc tới mồi','Phía trước','Độ gần','Năng lượng','Nhiễu'][i],5,y(l,i)+5)
-  if(l===2)ctx.fillText(i?Math.round(a.speed)+' px/s':'Rẽ '+(v*100).toFixed(0)+'%',386,y(l,i)+5)
- }))
-}
-function born(p){
-let v=p?p.v:28+r()*38,d=p?p.d:55+r()*79
-if(p&&r()*100<+$('mutation').value){
-if(r()<.5)v=Math.min(105,Math.max(12,v+24*r()-12))
-else d=Math.min(200,Math.max(20,d+48*r()-24))}
-return {...(p?{x:p.x,y:p.y}:point()),w:brain(p),sensors:Array(5).fill(0),hidden:Array(6).fill(0),motor:[0,0],speed:0,id:++serial,v,d,e:p?50:42+r()*48,n:p?p.n+1:1,age:0,a:r()*tau}}
-function reset(){serial=ticks=credit=0;selected=null;A=Array.from({length:54},()=>born());F=Array.from({length:135},point);historyData=[54];paused=false;refresh()}
-function step(){
-ticks++;credit+=+$('supply').value/30
-while(credit>=1){if(F.length<500)F.push(point());credit--}
-for(let a of A.slice()){
-let nearest=-1,best=a.d*a.d
-for(let j=0;j<F.length;j++){let b=F[j],dist=(a.x-b.x)**2+(a.y-b.y)**2;if(dist<best){nearest=j;best=dist}}
-if(best<81&&nearest>=0){F.splice(nearest,1);a.e+=16}
-think(a,F[nearest],best)
-a.x+=a.speed*Math.cos(a.a)/30;a.y+=a.speed*Math.sin(a.a)/30
-if(a.x<0||a.x>W)a.a=Math.PI-a.a
-if(a.y<0||a.y>H)a.a=-a.a
-a.x=Math.max(0,Math.min(W,a.x));a.y=Math.max(0,Math.min(H,a.y))
-a.age+=1/30;a.e-=(1.2+.00055*a.speed*a.speed+.00013*a.d*a.d)*$('cost').value/3000
-if(a.e>=100&&A.length<350){a.e=50;A.push(born(a))}
-}
-A=A.filter(a=>a.e>0&&a.age<90)
-if(ticks%30===0){historyData.push(A.length);if(historyData.length>121)historyData.shift();refresh()}
-if(!A.length){paused=true;refresh()}}
-function refresh(){
-$('pause').textContent=!A.length?'Chạy lại':paused?'▶　Tiếp tục':'Ⅱ　Tạm dừng'
-$('status').innerHTML='<i></i>'+(!A.length?'Đã tuyệt chủng':paused?'Tạm dừng':'Đang chạy')
-$('pop').textContent=A.length;$('gen').textContent=Math.max(0,...A.map(a=>a.n))
-for(let [id,key] of [['vel','v'],['vision','d']])$(id).textContent=A.length?(A.reduce((s,a)=>s+a[key],0)/A.length).toFixed(1):'—'
-let seconds=Math.floor(ticks/30)
-$('start').textContent=(seconds-historyData.length+1)+' s';$('end').textContent=seconds+' s'
-g.clearRect(0,0,560,164);g.fillStyle='#263548';for(let y=14;y<164;y+=48)g.fillRect(0,y,560,1)
-let max=Math.max(10,...historyData),x=0;g.beginPath()
-historyData.forEach((v,i)=>{x=i*554/Math.max(10,historyData.length-1);g.lineTo(x,158-v*144/max)})
-g.strokeStyle='#55e3c4';g.lineWidth=4;g.stroke();g.lineTo(x,164);g.lineTo(0,164)
-let grad=g.createLinearGradient(0,0,0,164);grad.addColorStop(0,'#45edbc55');grad.addColorStop(1,'#45edbc00');g.fillStyle=grad;g.fill()}
-function circle(x,y,s,color){c.fillStyle=color;c.beginPath();c.arc(x,y,s,0,tau);c.fill()}
-function draw(){
-c.clearRect(0,0,W,H)
-for(let i=0;i<650;i++)circle((i*173.79)%W,(i*i*1.37)%H,.8,'#a6d5ff30')
-for(let b of F){circle(b.x,b.y,5,'#a4ff6715');circle(b.x,b.y,2,'#a4e776')}
-for(let a of A){
-let col=colors[a.v>=54?1:a.d>=100?2:0]
-c.save();c.translate(a.x,a.y);c.rotate(a.a)
-if(a===selected){circle(0,0,a.d,col+'0a');c.strokeStyle=col+'88';c.stroke();circle(0,0,17,col+'15');c.stroke()}
-let scale=.68+Math.min(100,a.e)*.005;c.scale(scale,scale)
-c.strokeStyle=col;c.lineWidth=1.4
-for(let j=-1;j<=1;j++){
-let wave=5*Math.sin(ticks*.21+a.id+j)
-c.beginPath();c.moveTo(-5,j*3);c.bezierCurveTo(-14,wave+j*5,-19,-wave+j*4,-28+Math.abs(j)*6,wave+j*5);c.globalAlpha=j?.33:.8;c.stroke()}
-c.globalAlpha=1;c.shadowColor=col;c.shadowBlur=16
-c.beginPath();c.ellipse(0,0,10,7,0,0,tau);c.fillStyle=col+'5a';c.fill();c.stroke()
-circle(3,0,3.8,col);c.shadowBlur=0;circle(4,-1,1.6,'white');circle(-4,-2,1.6,col);circle(-3,2,1,col);c.restore()}
-showNetwork(A.includes(selected)?selected:A[0]);let a=selected;$('info').hidden=!a
-if(a)$('info').textContent=A.includes(a)?'#'+a.id+' · Thế hệ '+a.n+' · '+a.speed.toFixed(1)+' px/s · Tầm nhìn '+Math.round(a.d)+' px · Năng lượng '+Math.ceil(a.e):'#'+a.id+' đã chết'}
-$('world').onclick=e=>{let x=e.offsetX,y=e.offsetY,best=20;selected=null;for(let a of A){let d=Math.hypot(x-a.x,y-a.y);if(d<best){best=d;selected=a}}if(!selected&&F.length<500)F.push({x,y})}
-$('reset').onclick=reset;$('pause').onclick=()=>{if(!A.length)return reset();paused=!paused;refresh()}
-resize();reset();new ResizeObserver(resize).observe($('field'))
-let last=performance.now(),acc=0
-function loop(now){if(!paused)acc+=Math.min(100,now-last)*.03*$('speed').value;last=now;while(acc>=1&&!paused){step();acc--}draw();requestAnimationFrame(loop)}requestAnimationFrame(loop)
-</script></html>
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Digital Evolution · V8</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #080f19;
+      color: #eaf2ff;
+      margin: 0 auto;
+      padding: 20px 3%;
+      max-width: 1650px;
+      font: 14px/1.55 system-ui;
+    }
+    header,
+    nav,
+    .row,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    header,
+    .row {
+      justify-content: space-between;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 22px;
+      letter-spacing: -0.8px;
+    }
+    h2 {
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+    b,
+    output,
+    summary {
+      color: #70ebcf;
+    }
+    small,
+    p,
+    label,
+    footer {
+      color: #a8bad1;
+      font-size: 13px;
+    }
+    button,
+    select {
+      background: #192638;
+      border: 1px solid #314157;
+      color: inherit;
+      border-radius: 8px;
+      padding: 9px 12px;
+      cursor: pointer;
+      font: inherit;
+    }
+    button:hover,
+    select:hover {
+      border-color: #69d9c4;
+    }
+    .on,
+    #pause {
+      background: #68e4c5;
+      color: #082320;
+      font-weight: 600;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 345px;
+      gap: 16px;
+      margin-top: 18px;
+      align-items: start;
+    }
+    article,
+    section {
+      background: #101a29;
+      border: 1px solid #253549;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    section,
+    article > .row,
+    footer {
+      padding: 14px 16px;
+    }
+    canvas {
+      width: 100%;
+      display: block;
+    }
+    #map {
+      cursor: crosshair;
+      background: #091727;
+    }
+    footer {
+      justify-content: space-around;
+    }
+    input[type="range"] {
+      accent-color: #61ddc1;
+      width: 100%;
+    }
+    output {
+      float: right;
+    }
+    label {
+      display: block;
+      margin-top: 9px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin: 10px 0;
+    }
+    .stats b {
+      display: block;
+      font: 600 22px monospace;
+    }
+    summary {
+      cursor: pointer;
+      padding: 7px 0;
+    }
+    #tree,
+    #ancestry {
+      max-height: 240px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+    #notice {
+      color: #ffcd92;
+    }
+    #tools {
+      max-width: 100%;
+    }
+    #chart {
+      height: 96px;
+    }
+    #network {
+      max-width: 580px;
+      margin: auto;
+    }
+    #dna {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 14px;
+    }
+    #dna output {
+      font-size: 12px;
+    }
+    #dna input {
+      display: block;
+    }
+    #brand {
+      vertical-align: middle;
+      margin-right: 9px;
+    }
+    #climate {
+      color: #9fcbea;
+    }
+    #log {
+      min-height: 21px;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    @media (max-width: 900px) {
+      main {
+        display: flex;
+        flex-direction: column;
+      }
+      main > div,
+      aside {
+        width: 100%;
+      }
+      body {
+        padding: 12px;
+      }
+      button,
+      select {
+        font-size: 13px;
+        padding: 7px;
+      }
+      h1 {
+        width: 100%;
+      }
+    }
+  </style>
+  <header>
+    <h1>
+      <svg
+        id="brand"
+        width="32"
+        height="36"
+        viewBox="0 0 32 36"
+        fill="none"
+        stroke="#64ebcb"
+        stroke-width="2.6"
+        stroke-linecap="round"
+      >
+        <g transform="rotate(35 16 18)">
+          <path
+            d="M8 3C8 20 24 16 24 33M24 3C24 20 8 16 8 33M9 6H23M12 11H20M12 25H20M9 30H23"
+          />
+        </g></svg
+      >Digital Evolution <small>V8</small>
+    </h1>
+    <nav>
+      <button id="save">Lưu JSON</button><button id="load">Mở tệp</button
+      ><input id="file" hidden type="file" accept=".json" /><button id="csv">
+        CSV</button
+      ><button id="reset">Tạo lại</button
+      ><select id="speed" aria-label="Tốc độ">
+        <option>1</option>
+        <option>2</option>
+        <option>5</option>
+        <option>10</option>
+        <option>25</option>
+        <option>50</option>
+        <option>100</option></select
+      >×<button id="pause">Ⅱ Tạm dừng</button>
+    </nav>
+  </header>
+  <p id="notice" role="status"></p>
+  <main>
+    <div>
+      <article>
+        <div class="row">
+          <nav>
+            <button id="a" class="on">Thế giới A</button
+            ><button id="b">+ Sao chép sang B</button>
+          </nav>
+          <small id="climate"></small>
+        </div>
+        <canvas id="map" width="1440" height="840"></canvas>
+        <footer>
+          <span style="color: #58e6cb">● Ăn cỏ</span
+          ><span style="color: #ff8c73">● Ăn thịt</span
+          ><span style="color: #c49aff">● Ăn tạp</span
+          ><span style="color: #b2ee77">• Thực vật</span
+          ><span style="color: #f9cb7d">• Xác</span>
+        </footer>
+      </article>
+      <section>
+        <div class="row">
+          <h2>Can thiệp hệ sinh thái</h2>
+          <nav>
+            <button id="heat">Bản đồ nhiệt</button
+            ><button id="trail">Pheromone</button>
+          </nav>
+        </div>
+        <nav>
+          <select id="tools" aria-label="Công cụ">
+            <option>Quan sát</option>
+            <option>Trồng thức ăn</option>
+            <option>Thả loài ăn cỏ</option>
+            <option>Thả loài ăn thịt</option>
+            <option>Thả loài ăn tạp</option>
+            <option>Nhân bản cá thể</option>
+            <option>Thiên thạch</option>
+            <option>Tạo hồ nước</option></select
+          ><button id="dry">Hạn hán 20 giây</button
+          ><button id="revive">Thả gene kỷ lục</button>
+        </nav>
+        <p id="hint">
+          Chọn cá thể trên bản đồ để xem mạng nơ-ron và chỉnh DNA.
+        </p>
+        <p id="log"></p>
+      </section>
+      <section>
+        <div class="row">
+          <h2 id="focus"></h2>
+          <button id="pin">Ghim so sánh</button>
+        </div>
+        <p id="bio"></p>
+        <canvas id="network" width="1040" height="410"></canvas>
+        <p>
+          Tín hiệu dương màu xanh, âm màu tím. Đường nối đậm hơn khi trọng số
+          lớn.
+        </p>
+        <details id="edit">
+          <summary>DNA · Chỉnh sửa và so sánh</summary>
+          <p id="ref"></p>
+          <div id="dna"></div>
+          <button id="apply">Áp dụng DNA</button>
+        </details>
+        <details>
+          <summary>Phả hệ cá thể</summary>
+          <p id="ancestry"></p>
+        </details>
+      </section>
+    </div>
+    <aside>
+      <section>
+        <div class="row">
+          <h2>Quần thể</h2>
+          <small id="time"></small>
+        </div>
+        <div class="stats" id="stats"></div>
+        <select id="metric" aria-label="Chỉ số theo thời gian"></select
+        ><canvas id="chart" width="600" height="192"></canvas>
+        <p id="range"></p>
+        <p id="compare"></p>
+      </section>
+      <section>
+        <h2>Môi trường</h2>
+        <div id="controls"></div>
+        <label><input type="checkbox" id="storm" /> Thiên tai tự nhiên</label>
+        <p>
+          Hồ xanh làm chậm di chuyển, vùng cao tăng tiêu hao. Mùa và ánh sáng
+          ảnh hưởng nguồn thức ăn.
+        </p>
+      </section>
+      <section>
+        <h2>Cây tiến hóa</h2>
+        <p id="record"></p>
+        <div id="tree"></div>
+      </section>
+    </aside>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      rnd = Math.random,
+      rand = (n) => Math.floor(rnd() * n),
+      pick = (x) => x[rand(x.length)],
+      copy = structuredClone,
+      clip = (x, m = 1) => Math.max(0, Math.min(m, x)),
+      tau = 2 * Math.PI;
+    const genes = [
+      "Kích thước",
+      "Tốc độ",
+      "Tầm nhìn",
+      "Trao đổi chất",
+      "Giáp",
+      "Tấn công",
+      "Trí tuệ",
+      "Tuổi thọ",
+      "Ngụy trang",
+    ];
+    const diet = ["Ăn cỏ", "Ăn thịt", "Ăn tạp"],
+      colors = ["#58e6cb", "#ff8c73", "#c49aff"],
+      metrics = [
+        "Quần thể",
+        "Số loài",
+        "Thế hệ cao nhất",
+        "Đa dạng Shannon",
+        "Nơ-ron ẩn TB",
+        ...genes.map((x) => x + " TB"),
+      ];
+    const settings = [
+      ["Đột biến (%)", 0, 100, 32],
+      ["Thực vật / giây", 0, 45, 17],
+      ["Tiêu hao (%)", 40, 200, 100],
+      ["Nhiệt độ nền (°C)", -10, 45, 23],
+    ];
+    const inputs = [
+        "Góc mồi",
+        "Độ gần",
+        "Nguy hiểm",
+        "Đồng loại",
+        "Tín hiệu",
+        "Đói",
+        "Ký ức",
+        "Nhiễu",
+        "Hằng số",
+      ],
+      outputs = ["Rẽ", "Tốc độ", "Phát tin"];
+    const point = () => ({ x: rnd() * 960, y: rnd() * 560 }),
+      dist = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+    const ground = (w, a) =>
+      w.land[Math.floor(a.y / 20) * 48 + Math.floor(a.x / 20)];
+    function world() {
+      let w = {
+        version: 8,
+        t: 0,
+        id: 0,
+        config: settings.map((s) => s[3]),
+        storm: false,
+        dry: 0,
+        animals: [],
+        food: Array.from({ length: 180 }, point),
+        land: [],
+        heat: Array(1344).fill(0),
+        marks: [],
+        species: [],
+        family: [],
+        history: [],
+        nodes: {},
+        next: 16,
+        log: "",
+        best: null,
+      };
+      for (let y = 0; y < 28; y++)
+        for (let x = 0; x < 48; x++) {
+          let h =
+            Math.sin(x * 0.31) + Math.cos(y * 0.46) + Math.sin((x + y) * 0.57);
+          w.land.push(h > 1.65 ? 1 : h < -1.65 ? 2 : 0);
+        }
+      for (let i = 0; i < 70; i++)
+        spawn(w, point(), i < 51 ? 0 : i < 59 ? 1 : 2);
+      record(w);
+      return w;
+    }
+    // NEAT-style innovation IDs use endpoint pairs and a shared split registry.
+    function seed(type) {
+      let d = genes.map(() => 0.25 + rnd() * 0.5);
+      d[5] = type === 1 ? 0.85 : 0.25;
+      let edges = [
+        [0, 12, 2],
+        [2, 13, 2],
+        [3, 14, 0.6],
+        [4, 14, 1],
+        [6, 15, 1],
+        [12, 9, 2],
+        [13, 9, 2],
+        [14, 9, 0.45],
+        [15, 9, 0.27],
+        [7, 9, 0.15],
+        [8, 10, 0.8],
+        [5, 10, 0.3],
+        [1, 11, 2],
+        [2, 11, 1],
+        [8, 11, -0.6],
+      ];
+      return {
+        d,
+        type,
+        hidden: [12, 13, 14, 15],
+        edges: edges.map(([i, j, v]) => [i, j, v + rnd() * 0.4 - 0.2]),
+      };
+    }
+    function evolve(w, p) {
+      let g = copy(p.g),
+        rate = w.config[0] / 100;
+      let group = w.animals.filter((b) => b !== p && b.sp === p.sp && b.e > 0),
+        mate = group.length && rnd() < 0.45 ? pick(group) : null;
+      if (mate) {
+        let other = new Map(mate.g.edges.map((e) => [e[0] + "," + e[1], e[2]]));
+        for (let e of g.edges) {
+          let v = other.get(e[0] + "," + e[1]);
+          if (v !== undefined && rnd() < 0.5) e[2] = v;
+        }
+      }
+      if (rnd() < rate) {
+        let i = rand(9);
+        g.d[i] = clip(g.d[i] + rnd() * 0.5 - 0.25);
+      }
+      if (rnd() < rate) {
+        for (let j = 0; j < 3; j++) pick(g.edges)[2] += rnd() - 0.5;
+        if (rnd() < 0.05) g.type = rand(3);
+        if (rnd() < 0.32 && g.hidden.length < 6 + Math.floor(g.d[6] * 10)) {
+          let e = pick(g.edges),
+            key = e.slice(0, 2).join(","),
+            id = (w.nodes[key] ??= w.next++);
+          if (!g.hidden.includes(id)) {
+            g.edges.splice(
+              g.edges.indexOf(e),
+              1,
+              [e[0], id, 1],
+              [id, e[1], e[2]],
+            );
+            g.hidden.splice(
+              e[1] < 12 ? g.hidden.length : g.hidden.indexOf(e[1]),
+              0,
+              id,
+            );
+          }
+        } else if (rnd() < 0.55) {
+          let order = [0, 1, 2, 3, 4, 5, 6, 7, 8, ...g.hidden, 9, 10, 11],
+            i = rand(order.length - 3),
+            j = 9 + rand(order.length - 9);
+          if (
+            i < j &&
+            !g.edges.some((e) => e[0] === order[i] && e[1] === order[j])
+          )
+            g.edges.push([order[i], order[j], rnd() * 2 - 1]);
+        }
+      }
+      return [g, mate?.id || 0];
+    }
+    function classify(w, g, parent) {
+      let keys = new Set(g.edges.map((e) => e[0] + "," + e[1])),
+        best = 0.235,
+        id = 0;
+      for (let s of w.species) {
+        if (s.type !== g.type) continue;
+        let shared = s.keys.filter((k) => keys.has(k)).length;
+        let delta =
+          s.d.reduce((v, x, i) => v + Math.abs(x - g.d[i]), 0) / 9 +
+          0.42 * (1 - shared / Math.max(keys.size, s.keys.length));
+        if (delta < best) {
+          best = delta;
+          id = s.id;
+        }
+      }
+      if (!id) {
+        id = w.species.length + 1;
+        w.species.push({
+          id,
+          parent,
+          type: g.type,
+          d: g.d.slice(),
+          keys: [...keys],
+          birth: w.t,
+        });
+      }
+      return id;
+    }
+    function spawn(w, pos, type, p = null, exact = null) {
+      if (w.animals.length >= 260) return;
+      let [g, mate] = exact
+        ? [copy(exact), 0]
+        : p
+          ? evolve(w, p)
+          : [seed(type), 0];
+      let a = {
+        x: clip(pos.x, 959),
+        y: clip(pos.y, 559),
+        a: rnd() * tau,
+        id: ++w.id,
+        g,
+        sp: classify(w, g, p?.sp || 0),
+        e: p ? 62 : 76,
+        age: 0,
+        mem: 0,
+        learn: 0,
+        kids: 0,
+        v: {},
+        home: { x: pos.x, y: pos.y },
+      };
+      w.family.push([p?.id || 0, mate, a.sp]);
+      w.animals.push(a);
+      return a;
+    }
+    function climate(w) {
+      let s = Math.floor(w.t / 600) % 4,
+        night = w.t % 300 >= 180;
+      return {
+        s,
+        night,
+        temp: w.config[3] + [0, 9, -2, -12][s] - (night ? 5 : 0),
+        dry: w.dry > w.t,
+      };
+    }
+    function steer(a, b) {
+      if (!b) return 0;
+      let u = Math.atan2(b.y - a.y, b.x - a.x) - a.a;
+      return Math.atan2(Math.sin(u), Math.cos(u)) / Math.PI;
+    }
+    function think(a, x) {
+      let v = a.v;
+      for (let i = 0; i < 9; i++) v[i] = x[i];
+      for (let i of [...a.g.hidden, 9, 10, 11]) {
+        let sum = 0;
+        for (let e of a.g.edges) if (e[1] === i) sum += v[e[0]] * e[2];
+        v[i] = Math.tanh(sum + (i === 9 ? a.learn * x[6] : 0));
+      }
+      a.a += v[9] * 0.55;
+    }
+    function meteor(w, p) {
+      for (let a of w.animals) if (dist(a, p) < 8100) a.e = 0;
+      w.impact = { ...p, t: w.t };
+      w.log = "Thiên thạch rơi lúc " + Math.floor(w.t / 15) + " s";
+    }
+    function step(w) {
+      w.t++;
+      if (w.storm && w.t % 1350 === 0) {
+        if (rnd() < 0.5) meteor(w, point());
+        else w.dry = w.t + 300;
+      }
+      let c = climate(w),
+        growth =
+          (w.config[1] / 15) *
+          [1.4, 1, 0.85, 0.45][c.s] *
+          (c.night ? 0.65 : 1) *
+          (c.dry ? 0.08 : 1);
+      for (; growth > rnd() && w.food.length < 480; growth--)
+        w.food.push(point());
+      for (let f of w.food) if (f.dead && w.t - f.dead > 110) delete f.dead;
+      w.marks = w.marks.filter((m) => w.t - m.t < 55);
+      let cells = Array.from({ length: 60 }, () => []);
+      for (let b of [...w.food, ...w.animals, ...w.marks])
+        cells[Math.floor(b.y / 100) * 10 + Math.floor(b.x / 100)].push(b);
+      for (let a of w.animals.slice()) {
+        if (a.e <= 0) continue;
+        let { type, d } = a.g,
+          view = (64 + d[2] * 115) * (c.night ? 0.76 : 1),
+          limit = view * view,
+          near = limit,
+          danger = limit,
+          social = limit,
+          signal = limit,
+          target,
+          enemy,
+          friend,
+          mark,
+          allies = 0;
+        for (
+          let y = Math.max(0, Math.floor((a.y - view) / 100));
+          y <= Math.min(5, Math.floor((a.y + view) / 100));
+          y++
+        )
+          for (
+            let x = Math.max(0, Math.floor((a.x - view) / 100));
+            x <= Math.min(9, Math.floor((a.x + view) / 100));
+            x++
+          )
+            for (let b of cells[y * 10 + x]) {
+              if (a === b || b.used) continue;
+              let l = dist(a, b);
+              if (l >= limit) continue;
+              if (b.t !== undefined) {
+                if (b.sp === a.sp && l < signal && b.owner !== a.id) {
+                  signal = l;
+                  mark = b;
+                }
+                continue;
+              }
+              if (b.g) {
+                if (b.e <= 0) continue;
+                if (b.sp === a.sp) {
+                  if (l < 4900) allies++;
+                  if (l < social) {
+                    social = l;
+                    friend = b;
+                  }
+                  continue;
+                }
+                if (l > limit * (1 - 0.65 * b.g.d[8])) continue;
+                if (b.g.type !== 0 && type !== 1 && l < danger) {
+                  danger = l;
+                  enemy = b;
+                }
+                if (
+                  ground(w, b) === 1 ||
+                  a.rest > w.t ||
+                  (type === 2 && a.e > 48) ||
+                  type === 0 ||
+                  b.g.type === 1 ||
+                  (type === 2 && b.g.type === 2)
+                )
+                  continue;
+              } else if (b.dead ? type === 0 : type === 1) continue;
+              if (l < near) {
+                near = l;
+                target = b;
+              }
+            }
+        if (target) a.lastFood = { x: target.x, y: target.y, t: w.t };
+        if (enemy) a.lastRisk = { x: enemy.x, y: enemy.y, t: w.t };
+        let recall = 25 + 75 * d[6];
+        let turn = target
+            ? steer(a, target)
+            : w.t - a.lastFood?.t < recall
+              ? 0.55 * steer(a, a.lastFood)
+              : 0,
+          threat = enemy
+            ? -steer(a, enemy) * (1 - Math.sqrt(danger) / view)
+            : w.t - a.lastRisk?.t < recall
+              ? -0.22 * steer(a, a.lastRisk)
+              : 0;
+        let bond =
+          friend && friend.age < 120
+            ? steer(a, friend)
+            : steer(a, friend) * 0.4;
+        if (dist(a, a.home) > 90000) bond += steer(a, a.home) * 0.35;
+        think(a, [
+          turn,
+          1 - Math.sqrt(near) / view,
+          threat,
+          bond,
+          steer(a, mark),
+          1 - a.e / 125,
+          a.mem,
+          rnd() * 2 - 1,
+          1,
+        ]);
+        a.mem = a.mem * (0.75 + d[6] * 0.23) + turn * 0.22;
+        if (a.v[11] > 0.25 && w.t % 12 === a.id % 12 && w.marks.length < 180)
+          w.marks.push({ x: a.x, y: a.y, t: w.t, sp: a.sp, owner: a.id });
+        let terrain = ground(w, a),
+          speed =
+            (32 + 60 * d[1]) *
+            (0.7 + 0.3 * a.v[10]) *
+            (terrain === 1 ? 0.55 : 1) *
+            (type === 1 ? 1.17 : 1);
+        a.x += (Math.cos(a.a) * speed) / 15;
+        a.y += (Math.sin(a.a) * speed) / 15;
+        if (a.x < 0 || a.x > 959) a.a = Math.PI - a.a;
+        if (a.y < 0 || a.y > 559) a.a = -a.a;
+        a.x = clip(a.x, 959);
+        a.y = clip(a.y, 559);
+        w.heat[Math.floor(a.y / 20) * 48 + Math.floor(a.x / 20)]++;
+        a.age++;
+        a.e -=
+          ((1.15 +
+            d[0] +
+            speed ** 2 * 0.00032 +
+            view * 0.004 +
+            d[4] * 0.5 +
+            a.g.hidden.length * 0.08 +
+            Math.abs(c.temp - 22) * 0.055) *
+            (terrain === 2 ? 1.35 : 1) *
+            (0.75 + d[3] * 0.5) *
+            w.config[2]) /
+          1500;
+        if (target && near < (10 + d[0] * 6) ** 2) {
+          let reward = 0;
+          if (target.g) {
+            let defense = target.g.d[4] + target.g.d[0] * 0.4;
+            let guardian =
+              target.age < 150 &&
+              w.animals.find(
+                (g) =>
+                  g.id === w.family[target.id - 1][0] &&
+                  g.e > 0 &&
+                  dist(g, target) < 3600,
+              );
+            if (target.age < 150 && guardian) defense += 1.5;
+            if (dist(a, a.home) < 10000) defense -= 0.08;
+            let hit = (3 + 10 * d[5] + Math.min(3, allies) * 2) / (1 + defense);
+            hit = Math.min(hit * 1.6, target.e);
+            target.e -= hit;
+            a.rest = w.t + 17;
+            reward = hit * 0.75;
+          } else {
+            target.used = true;
+            reward = target.dead ? 32 : type === 2 ? 13 : 19;
+          }
+          a.e += reward * (0.84 + d[3] * 0.32);
+          // Reward-modulated change to the memory-to-turn weight, local to this lifetime.
+          a.learn = Math.max(
+            -1,
+            Math.min(1, a.learn + 0.06 * reward * a.mem * a.v[9]),
+          );
+        }
+        if (a.age > 15 * (58 + d[7] * 105)) a.e = 0;
+        if (a.e >= 125 && w.animals.length < 260) {
+          spawn(
+            w,
+            { x: a.x + rnd() * 14 - 7, y: a.y + rnd() * 14 - 7 },
+            type,
+            a,
+          );
+          a.e -= 62;
+          a.kids++;
+          if (!w.best || a.kids > w.best.kids)
+            w.best = { id: a.id, kids: a.kids, g: copy(a.g) };
+        }
+        a.e = Math.min(a.e, 160);
+      }
+      w.food = w.food.filter((b) => !b.used);
+      w.animals = w.animals.filter((a) => {
+        if (a.e > 0) return true;
+        if (w.food.length < 500) w.food.push({ x: a.x, y: a.y, dead: w.t });
+        return false;
+      });
+      if (w.t % 15 === 0) record(w);
+    }
+    function counts(w) {
+      let n = {};
+      for (let a of w.animals) n[a.sp] = (n[a.sp] || 0) + 1;
+      return n;
+    }
+    function generation(w, id) {
+      let n = 0;
+      while (id) {
+        n++;
+        id = w.family[id - 1][0];
+      }
+      return n;
+    }
+    function record(w) {
+      let n = counts(w),
+        a = w.animals,
+        k = a.length || 1;
+      let diversity = Object.values(n).reduce(
+        (s, x) => s - (x / k) * Math.log(x / k),
+        0,
+      );
+      let row = [
+        a.length,
+        Object.keys(n).length,
+        Math.max(0, ...a.map((b) => generation(w, b.id))),
+        diversity,
+        a.reduce((s, b) => s + b.g.hidden.length, 0) / k,
+        ...genes.map((_, i) => a.reduce((s, b) => s + b.g.d[i] * 100, 0) / k),
+      ];
+      w.history.push(row.map((v) => +v.toFixed(2)));
+      if (w.history.length > 3600) w.history.shift();
+    }
+    let worlds = [world()],
+      idx = 0,
+      w = worlds[0],
+      selected = 0,
+      pinned = null,
+      paused = false,
+      heat = false,
+      trail = false;
+    const current = () =>
+      w.animals.find((a) => a.id === selected) || w.animals[0];
+    const ctx = $("map").getContext("2d");
+    function dot(c, x, y, r, color) {
+      c.fillStyle = color;
+      c.beginPath();
+      c.arc(x, y, r, 0, tau);
+      c.fill();
+    }
+    function render() {
+      let c = ctx,
+        cl = climate(w);
+      c.setTransform(1.5, 0, 0, 1.5, 0, 0);
+      let bg = c.createRadialGradient(410, 230, 0, 410, 230, 620);
+      bg.addColorStop(0, cl.dry ? "#423326" : "#10313a");
+      bg.addColorStop(1, "#060f21");
+      c.fillStyle = bg;
+      c.fillRect(0, 0, 960, 560);
+      let max = Math.max(1, ...w.heat);
+      w.land.forEach((v, i) => {
+        let x = (i % 48) * 20 + 10,
+          y = Math.floor(i / 48) * 20 + 10;
+        if (v) dot(c, x, y, 17, v === 1 ? "#207bc438" : "#ae88aa21");
+        dot(c, x, y, 0.85, "#bceaff40");
+        if (heat) {
+          c.fillStyle =
+            "rgba(255,120,45," + Math.sqrt(w.heat[i] / max) * 0.85 + ")";
+          c.fillRect(x - 10, y - 10, 20, 20);
+        }
+      });
+      if (cl.night) {
+        c.fillStyle = "#01062172";
+        c.fillRect(0, 0, 960, 560);
+      }
+      for (let b of w.food) {
+        dot(c, b.x, b.y, 5, "#99eb7715");
+        dot(c, b.x, b.y, b.dead ? 3.6 : 2, b.dead ? "#f9cb7d" : "#b2ee77");
+      }
+      if (trail)
+        for (let m of w.marks) {
+          c.strokeStyle = "#7bcbff60";
+          dot(c, m.x, m.y, 4 + (w.t - m.t) * 0.32, "#73caff12");
+          c.stroke();
+        }
+      let focus = current();
+      for (let a of w.animals) {
+        let { d, type } = a.g,
+          col = colors[type];
+        c.save();
+        c.translate(a.x, a.y);
+        c.rotate(a.a);
+        if (a === focus) {
+          c.strokeStyle = col + "80";
+          dot(c, 0, 0, (64 + d[2] * 115) * (cl.night ? 0.76 : 1), col + "0a");
+          c.stroke();
+          dot(c, 0, 0, 18, col + "16");
+          c.stroke();
+        }
+        let scale = 0.62 + d[0] * 0.72;
+        c.scale(scale, scale);
+        c.strokeStyle = col;
+        c.lineWidth = 1 + d[4];
+        c.shadowColor = col;
+        c.shadowBlur = 8;
+        for (let j = -1; j <= 1; j++) {
+          let wave = 5 * Math.sin(w.t * 0.4 + a.id + j);
+          c.beginPath();
+          c.moveTo(-5, j * 3);
+          c.bezierCurveTo(
+            -14,
+            wave + j * 5,
+            -19,
+            -wave + j * 4,
+            -28 + Math.abs(j) * 6,
+            wave + j * 5,
+          );
+          c.globalAlpha = j ? 0.35 : 0.85;
+          c.stroke();
+        }
+        c.globalAlpha = 1 - 0.32 * d[8];
+        c.beginPath();
+        if (type === 1) {
+          c.moveTo(13, 0);
+          c.lineTo(-8, -8);
+          c.lineTo(-5, 0);
+          c.lineTo(-8, 8);
+          c.closePath();
+        } else c.ellipse(0, 0, 10, type === 2 ? 9 : 6, 0, 0, tau);
+        c.fillStyle = col + "64";
+        c.fill();
+        c.stroke();
+        dot(c, 3, 0, 3.7, col);
+        dot(c, 4, -1, 1.5, "white");
+        dot(c, -4, 1, 1.7, col);
+        c.restore();
+      }
+      if (w.impact && w.t - w.impact.t < 25)
+        dot(c, w.impact.x, w.impact.y, 90, "#ff84355a");
+    }
+    function network(a) {
+      let c = $("network").getContext("2d");
+      c.setTransform(2, 0, 0, 2, 0, 0);
+      c.clearRect(0, 0, 520, 205);
+      if (!a) return;
+      let xy = (i) =>
+        i < 9
+          ? [112, 14 + i * 22]
+          : i < 12
+            ? [408, 46 + (i - 9) * 56]
+            : [
+                200 + 100 * (a.g.hidden.indexOf(i) % 2),
+                15 + Math.floor(a.g.hidden.indexOf(i) / 2) * 24,
+              ];
+      for (let [i, j, v] of a.g.edges) {
+        c.strokeStyle = v > 0 ? "#56e5c7" : "#c493ff";
+        c.globalAlpha = 0.45;
+        c.lineWidth = Math.min(4, 0.5 + Math.abs(v));
+        c.beginPath();
+        c.moveTo(...xy(i));
+        c.lineTo(...xy(j));
+        c.stroke();
+      }
+      c.globalAlpha = 1;
+      c.font = "14px system-ui";
+      for (let i of [...Array(12).keys(), ...a.g.hidden]) {
+        let [x, y] = xy(i),
+          v = a.v[i] || 0;
+        dot(c, x, y, 8, "#324768");
+        dot(c, x, y, 2 + 6 * Math.abs(v), v >= 0 ? "#59e6ca" : "#c394ff");
+        c.fillStyle = "#c0cfe4";
+        if (i < 12)
+          c.fillText(
+            i < 9 ? inputs[i] : outputs[i - 9],
+            i < 9 ? 6 : 430,
+            y + 5,
+          );
+      }
+    }
+    const set = (id, value) => ($(id).textContent = value);
+    function slider(box, id, label, min, max, value, fn) {
+      let node = document.createElement("label");
+      node.innerHTML =
+        label +
+        '<output></output><input type="range" id="' +
+        id +
+        '" min="' +
+        min +
+        '" max="' +
+        max +
+        '">';
+      $(box).append(node);
+      let el = $(id);
+      el.value = value;
+      node.firstElementChild.value = value;
+      el.oninput = () => {
+        node.firstElementChild.value = el.value;
+        fn?.(+el.value);
+      };
+    }
+    function controls() {
+      $("controls").replaceChildren();
+      settings.forEach(([label, min, max], i) =>
+        slider(
+          "controls",
+          "s" + i,
+          label,
+          min,
+          max,
+          w.config[i],
+          (v) => (w.config[i] = v),
+        ),
+      );
+      $("storm").checked = w.storm;
+    }
+    $("storm").onchange = () => (w.storm = $("storm").checked);
+    for (let m of metrics) $("metric").add(new Option(m));
+    function chart() {
+      let c = $("chart").getContext("2d"),
+        i = $("metric").selectedIndex;
+      let series = worlds.map((q) =>
+          q.history.slice(-180).map((row) => row[i]),
+        ),
+        max = Math.max(1, ...series.flat());
+      c.clearRect(0, 0, 600, 192);
+      c.fillStyle = "#273950";
+      for (let y = 10; y < 190; y += 44) c.fillRect(0, y, 600, 2);
+      series.forEach((s, j) => {
+        c.strokeStyle = j ? "#bd97ff" : "#65e6ce";
+        c.lineWidth = 4;
+        c.beginPath();
+        s.forEach((v, k) =>
+          c.lineTo(
+            (596 * k) / Math.max(10, s.length - 1),
+            186 - (176 * v) / max,
+          ),
+        );
+        c.stroke();
+      });
+      set(
+        "range",
+        "Tối đa " + max + " · " + series[0].length + " mẫu gần nhất · 1 mẫu/s",
+      );
+      set(
+        "compare",
+        series.map((s, j) => (j ? "🟣 B  " : "🟢 A  ") + s.at(-1)).join("    "),
+      );
+    }
+    let editorId = -1;
+    function editor(a) {
+      editorId = a?.id;
+      $("dna").replaceChildren();
+      if (!a) return;
+      genes.forEach((name, i) =>
+        slider(
+          "dna",
+          "g" + i,
+          name + (pinned ? " (" + Math.round(pinned.d[i] * 100) + ")" : ""),
+          0,
+          100,
+          Math.round(a.g.d[i] * 100),
+        ),
+      );
+      set(
+        "ref",
+        pinned
+          ? "Trong ngoặc là DNA đã ghim của #" + pinned.id
+          : "Thang điểm 0–100",
+      );
+    }
+    function panel() {
+      let a = current(),
+        c = climate(w),
+        n = counts(w),
+        t = Math.floor(w.t / 15);
+      set(
+        "climate",
+        ["Xuân", "Hạ", "Thu", "Đông"][c.s] +
+          " · " +
+          (c.night ? "Đêm" : "Ngày") +
+          " · " +
+          c.temp +
+          " °C" +
+          (c.dry ? " · Hạn " + Math.ceil((w.dry - w.t) / 15) + " s" : ""),
+      );
+      set("time", t + " s · " + w.food.length + " nguồn ăn");
+      $("stats").innerHTML = ["Cá thể", "Loài", "Thế hệ"]
+        .map(
+          (s, i) =>
+            "<small>" +
+            s +
+            "<b>" +
+            [w.animals.length, Object.keys(n).length, w.history.at(-1)[2]][i] +
+            "</b></small>",
+        )
+        .join("");
+      set(
+        "record",
+        w.best
+          ? "Kỷ lục #" + w.best.id + " · " + w.best.kids + " con"
+          : "Chưa có con non",
+      );
+      let children = {};
+      for (let s of w.species) (children[s.parent] ??= []).push(s);
+      function branch(id, depth) {
+        return (children[id] || [])
+          .map(
+            (s) =>
+              "  ".repeat(Math.min(8, depth)) +
+              "└ L" +
+              s.id +
+              " " +
+              diet[s.type] +
+              " · " +
+              (n[s.id] || "tuyệt chủng") +
+              "\n" +
+              branch(s.id, depth + 1),
+          )
+          .join("");
+      }
+      set("tree", branch(0, 0));
+      set("log", w.log);
+      chart();
+      network(a);
+      if (editorId !== a?.id) editor(a);
+      set(
+        "focus",
+        a ? "Cá thể #" + a.id + " · L" + a.sp : "Quần thể đã tuyệt chủng",
+      );
+      set(
+        "bio",
+        a
+          ? diet[a.g.type] +
+              " · Năng lượng " +
+              Math.ceil(a.e) +
+              " · Tuổi " +
+              Math.floor(a.age / 15) +
+              " s · " +
+              a.g.hidden.length +
+              " nút ẩn · " +
+              a.g.edges.length +
+              " kết nối · Hệ số học " +
+              a.learn.toFixed(3)
+          : "Chọn công cụ thả sinh vật để bắt đầu lại.",
+      );
+      let line = [];
+      if (a) {
+        let id = a.id;
+        while (id) {
+          let [p, m] = w.family[id - 1];
+          line.push("#" + id + (m ? " × nguồn gene #" + m : ""));
+          id = p;
+        }
+        line.push(
+          "Con trực tiếp " +
+            (w.family
+              .flatMap(([p, m], i) =>
+                p === a.id || m === a.id ? ["#" + (i + 1)] : [],
+              )
+              .join(", ") || "chưa có"),
+        );
+      }
+      set("ancestry", line.join(" ← "));
+    }
+    function selectWorld(i) {
+      idx = i;
+      w = worlds[i];
+      selected = 0;
+      editorId = -1;
+      pinned = null;
+      $("a").classList.toggle("on", !i);
+      $("b").classList.toggle("on", !!i);
+      set("b", worlds[1] ? "Thế giới B" : "+ Sao chép sang B");
+      controls();
+      panel();
+    }
+    $("a").onclick = () => selectWorld(0);
+    $("b").onclick = () => {
+      if (!worlds[1]) worlds.push(copy(w));
+      selectWorld(1);
+    };
+    $("pin").onclick = () => {
+      let a = current();
+      if (a) {
+        pinned = { id: a.id, d: a.g.d.slice() };
+        editor(a);
+      }
+    };
+    $("apply").onclick = () => {
+      let a = current();
+      if (!a || editorId !== a.id) return;
+      a.g.d = genes.map((_, i) => +$("g" + i).value / 100);
+      a.sp = classify(w, a.g, a.sp);
+      w.log = "Đã chỉnh DNA #" + a.id;
+      panel();
+    };
+    $("tools").onchange = () =>
+      set(
+        "hint",
+        $("tools").selectedIndex
+          ? "Chạm vào vị trí trên bản đồ để thực hiện."
+          : "Chọn cá thể trên bản đồ để xem mạng nơ-ron và chỉnh DNA.",
+      );
+    $("map").onclick = (e) => {
+      let p = {
+          x: clip((e.offsetX * 960) / $("map").clientWidth, 959),
+          y: clip((e.offsetY * 560) / $("map").clientHeight, 559),
+        },
+        i = $("tools").selectedIndex,
+        a = current();
+      if (!i) {
+        let near = w.animals.slice().sort((x, y) => dist(x, p) - dist(y, p))[0];
+        if (near) selected = near.id;
+      }
+      if (i === 1)
+        for (let j = 0; j < 28 && w.food.length < 500; j++)
+          w.food.push({
+            x: clip(p.x + rnd() * 80 - 40, 959),
+            y: clip(p.y + rnd() * 80 - 40, 559),
+          });
+      if ((i >= 2 && i <= 4) || (i === 5 && a)) {
+        let child = spawn(w, p, i - 2, null, i === 5 ? a.g : null);
+        if (child) selected = child.id;
+        else w.log = "Đã đạt 260 cá thể";
+      }
+      if (i === 6) {
+        meteor(w, p);
+        w.animals = w.animals.filter((b) => b.e > 0);
+      }
+      if (i === 7)
+        w.land.forEach((_, j) => {
+          if (
+            dist(p, {
+              x: (j % 48) * 20 + 10,
+              y: Math.floor(j / 48) * 20 + 10,
+            }) < 2400
+          )
+            w.land[j] = 1;
+        });
+      panel();
+    };
+    $("dry").onclick = () => (w.dry = w.t + 300);
+    $("revive").onclick = () => {
+      if (w.best) spawn(w, point(), 0, null, w.best.g);
+      else w.log = "Chưa có gene kỷ lục";
+    };
+    $("heat").onclick = () => $("heat").classList.toggle("on", (heat = !heat));
+    $("trail").onclick = () =>
+      $("trail").classList.toggle("on", (trail = !trail));
+    $("reset").onclick = () => {
+      if (confirm("Tạo lại cả hai thế giới và xóa phiên hiện tại?")) {
+        worlds = [world()];
+        selectWorld(0);
+      }
+    };
+    function pause(v) {
+      paused = v;
+      set("pause", v ? "▶ Tiếp tục" : "Ⅱ Tạm dừng");
+    }
+    $("pause").onclick = () => pause(!paused);
+    function download(name, data, type) {
+      let link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([data], { type }));
+      link.download = name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 3000);
+    }
+    $("save").onclick = () =>
+      download("evolution-v8.json", JSON.stringify(worlds), "application/json");
+    $("csv").onclick = () =>
+      download(
+        "evolution.csv",
+        "\ufeff" +
+          [
+            "World,Time," + metrics.join(","),
+            ...worlds.flatMap((q, j) =>
+              q.history.map((row, i) =>
+                [
+                  j ? "B" : "A",
+                  Math.floor(q.t / 15) - q.history.length + 1 + i,
+                  ...row,
+                ].join(","),
+              ),
+            ),
+          ].join("\n"),
+        "text/csv",
+      );
+    $("load").onclick = () => $("file").click();
+    $("file").onchange = async (e) => {
+      try {
+        let data = JSON.parse(await e.target.files[0].text());
+        if (!Array.isArray(data) || ![1, 2].includes(data.length))
+          throw Error();
+        for (let q of data) {
+          if (
+            q.version !== 8 ||
+            q.land.length !== 1344 ||
+            q.heat.length !== 1344 ||
+            q.animals.length > 260 ||
+            q.id !== q.family.length ||
+            !q.history.length ||
+            q.history.length > 3600 ||
+            q.history.some(
+              (row) =>
+                row.length !== metrics.length || !row.every(Number.isFinite),
+            ) ||
+            q.config.length !== 4 ||
+            q.config.some(
+              (v, i) =>
+                !Number.isFinite(v) || v < settings[i][1] || v > settings[i][2],
+            ) ||
+            q.species.some(
+              (s, i) =>
+                s.id !== i + 1 ||
+                !Number.isInteger(s.parent) ||
+                s.parent < 0 ||
+                s.parent > i,
+            )
+          )
+            throw Error();
+          q.family.forEach(([p], i) => {
+            if (!Number.isInteger(p) || p < 0 || p > i) throw Error();
+          });
+          for (let a of q.animals)
+            if (
+              !q.family[a.id - 1] ||
+              a.g.d.length !== 9 ||
+              a.g.hidden.length > 16
+            )
+              throw Error();
+          step(copy(q));
+        }
+        worlds = data;
+        pause(true);
+        selectWorld(0);
+        set("notice", "Đã mở thế giới. Nhấn Tiếp tục để chạy.");
+      } catch {
+        set("notice", "Tệp không hợp lệ. Hãy chọn JSON đã lưu từ V8.");
+      }
+      e.target.value = "";
+    };
+    selectWorld(0);
+    let last = performance.now(),
+      updated = 0,
+      acc = 0;
+    function frame(now) {
+      if (!paused)
+        acc = Math.min(
+          100,
+          acc + Math.min(150, now - last) * 0.015 * $("speed").value,
+        );
+      last = now;
+      let start = performance.now();
+      while (!paused && acc >= 1 && performance.now() - start < 18) {
+        worlds.forEach(step);
+        acc--;
+      }
+      render();
+      if (now - updated > 180) {
+        panel();
+        updated = now;
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</html>
